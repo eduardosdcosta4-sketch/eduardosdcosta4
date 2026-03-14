@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+<meta charset="UTF-8">
+<title>Sistema de Caixa</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#f2f2f2;
+padding:20px;
+}
+
+.container{
+background:white;
+padding:20px;
+border-radius:10px;
+max-width:500px;
+margin:auto;
+box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+h2{
+text-align:center;
+}
+
+input{
+width:100%;
+padding:10px;
+margin-top:10px;
+font-size:16px;
+}
+
+button{
+padding:12px;
+margin-top:10px;
+border:none;
+border-radius:5px;
+cursor:pointer;
+font-size:15px;
+}
+
+.adicionar{
+background:green;
+color:white;
+width:100%;
+}
+
+.finalizar{
+background:blue;
+color:white;
+width:100%;
+}
+
+.promocao{
+background:orange;
+color:white;
+width:100%;
+}
+
+.remover{
+background:red;
+color:white;
+}
+
+ul{
+list-style:none;
+padding:0;
+}
+
+li{
+background:#eee;
+padding:8px;
+margin-top:5px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.info{
+margin-top:10px;
+font-weight:bold;
+}
+
+.caixa{
+margin-top:20px;
+background:#fafafa;
+padding:10px;
+border-radius:5px;
+}
+
+.teclado{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:10px;
+margin-top:10px;
+}
+
+.teclado button{
+background:#333;
+color:white;
+font-size:18px;
+}
+
+.cupom{
+background:#000;
+color:#0f0;
+padding:10px;
+margin-top:20px;
+font-family:monospace;
+white-space:pre-line;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Sistema de Caixa</h2>
+
+<input type="text" id="codigo" placeholder="Código de barras">
+
+<div class="teclado">
+<button onclick="digitar(1)">1</button>
+<button onclick="digitar(2)">2</button>
+<button onclick="digitar(3)">3</button>
+<button onclick="digitar(4)">4</button>
+<button onclick="digitar(5)">5</button>
+<button onclick="digitar(6)">6</button>
+<button onclick="digitar(7)">7</button>
+<button onclick="digitar(8)">8</button>
+<button onclick="digitar(9)">9</button>
+<button onclick="limpar()">C</button>
+<button onclick="digitar(0)">0</button>
+<button onclick="lerCodigo()">OK</button>
+</div>
+
+<button class="promocao" onclick="verPromocao()">Ver Promoção</button>
+
+<ul id="lista"></ul>
+
+<div class="info">
+Itens: <span id="itens">0</span>
+</div>
+
+<div class="info">
+Total: R$ <span id="total">0</span>
+</div>
+
+<button class="finalizar" onclick="finalizar()">Finalizar Compra</button>
+
+<div class="caixa">
+<h3>Pagamento</h3>
+
+<select id="pagamento">
+<option>Dinheiro</option>
+<option>Cartão</option>
+<option>Pix</option>
+</select>
+
+<input type="number" id="valorPago" placeholder="Valor pago">
+
+<button onclick="pagar()">Confirmar Pagamento</button>
+
+<div id="troco"></div>
+
+</div>
+
+<div class="caixa">
+<h3>Relatório do Dia</h3>
+<div id="relatorio"></div>
+</div>
+
+<div class="caixa">
+<h3>Estoque</h3>
+<div id="estoque"></div>
+</div>
+
+<div class="caixa">
+<h3>Histórico de Vendas</h3>
+<ul id="historico"></ul>
+</div>
+
+<div class="cupom" id="cupom"></div>
+
+</div>
+
+<script>
+
+let total = 0
+let itens = 0
+let vendaAtual = []
+
+let produtos = {
+
+111:{nome:"Arroz",preco:18,estoque:10},
+222:{nome:"Leite",preco:5,estoque:15},
+333:{nome:"Açúcar",preco:4,estoque:8},
+444:{nome:"Café",preco:12,estoque:6}
+
+}
+
+function atualizarEstoque(){
+
+let area = document.getElementById("estoque")
+
+area.innerHTML=""
+
+for(let codigo in produtos){
+
+let p = produtos[codigo]
+
+area.innerHTML += p.nome + " - estoque: " + p.estoque + "<br>"
+
+}
+
+}
+
+atualizarEstoque()
+
+function digitar(num){
+
+let campo = document.getElementById("codigo")
+
+campo.value += num
+
+}
+
+function limpar(){
+
+document.getElementById("codigo").value=""
+
+}
+
+function lerCodigo(){
+
+let codigo = document.getElementById("codigo").value
+
+let produto = produtos[codigo]
+
+if(!produto){
+alert("Produto não encontrado")
+return
+}
+
+if(produto.estoque <=0){
+alert("Sem estoque")
+return
+}
+
+let lista = document.getElementById("lista")
+
+let li = document.createElement("li")
+
+let texto = document.createElement("span")
+
+texto.textContent = produto.nome + " - R$ " + produto.preco
+
+let botao = document.createElement("button")
+
+botao.textContent="Remover"
+
+botao.className="remover"
+
+botao.onclick=function(){
+
+lista.removeChild(li)
+
+total -= produto.preco
+itens--
+produto.estoque++
+
+document.getElementById("total").textContent=total
+document.getElementById("itens").textContent=itens
+
+atualizarEstoque()
+
+}
+
+li.appendChild(texto)
+li.appendChild(botao)
+
+lista.appendChild(li)
+
+vendaAtual.push(produto)
+
+total += produto.preco
+itens++
+produto.estoque--
+
+document.getElementById("total").textContent=total
+document.getElementById("itens").textContent=itens
+
+document.getElementById("codigo").value=""
+
+atualizarEstoque()
+
+}
+
+function finalizar(){
+
+if(itens === 0){
+alert("Nenhum produto")
+return
+}
+
+let data = new Date()
+
+let hora = data.toLocaleString()
+
+let historico = document.getElementById("historico")
+
+let item = document.createElement("li")
+
+item.textContent="Venda R$"+total+" - "+hora
+
+historico.appendChild(item)
+
+gerarCupom(hora)
+
+alert("Compra finalizada")
+
+document.getElementById("lista").innerHTML=""
+
+document.getElementById("total").textContent=0
+document.getElementById("itens").textContent=0
+
+total=0
+itens=0
+vendaAtual=[]
+
+}
+
+function gerarCupom(hora){
+
+let texto="SUPERMERCADO\n\n"
+
+vendaAtual.forEach(function(p){
+
+texto += p.nome + " - R$"+p.preco+"\n"
+
+})
+
+texto += "\nTOTAL: R$"+total+"\n"
+
+texto += hora
+
+document.getElementById("cupom").textContent=texto
+
+}
+let vendasDia = 0
+let dinheiroDia = 0
+
+function pagar(){
+
+let tipo = document.getElementById("pagamento").value
+let valorPago = Number(document.getElementById("valorPago").value)
+
+if(valorPago < total){
+alert("Valor insuficiente")
+return
+}
+
+let troco = valorPago - total
+
+document.getElementById("troco").innerText = "Troco: R$ " + troco
+
+vendasDia += total
+
+if(tipo === "Dinheiro"){
+dinheiroDia += total
+}
+
+document.getElementById("relatorio").innerHTML =
+"Total vendido hoje: R$ " + vendasDia + "<br>" +
+"Vendas em dinheiro: R$ " + dinheiroDia;
+}
+
+
+function verPromocao(){
+
+alert("Promoção: Arroz 18 | Leite 5 | Açúcar 4")
+
+}
+
+</script>
+
+</body>
+
+</html>
